@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aether 3D - Ultra-modern 3D Filter Login Portal with real-time perspective tilt, chromatic aberration, and interactive glassmorphism.">
+  <title>Aether 3D // Holographic Portal Login</title>
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="f.css">
+</head>
+<body>
+
+  <!-- Three.js 3D Background Canvas -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- Ambient Light & Cyber Grid Layers -->
+  <div class="bg-ambient-layer"></div>
+  <div class="cyber-grid-overlay"></div>
+
+  <!-- SVG 3D Filters Definition -->
+  <svg class="svg-filters" style="display: block; position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
+    <defs>
+      <!-- Brand Gradient -->
+      <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00f2fe" />
+        <stop offset="100%" stop-color="#7f00ff" />
+      </linearGradient>
+
+      <!-- 1. Holographic Chromatic Aberration 3D Filter -->
+      <filter id="hologram-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <!-- Extract Red Channel and offset -->
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" in="SourceGraphic" result="redChan" />
+        <feOffset id="fe-red-offset" in="redChan" dx="-3.5" dy="0" result="redShift" />
+
+        <!-- Extract Cyan Channel (Green + Blue) and offset opposite -->
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" in="SourceGraphic" result="cyanChan" />
+        <feOffset id="fe-blue-offset" in="cyanChan" dx="3.5" dy="0" result="cyanShift" />
+
+        <!-- Blend Channels -->
+        <feBlend in="redShift" in2="cyanShift" mode="screen" result="chromaComposite" />
+      </filter>
+
+      <!-- 2. Prism Glass Distortion & Refraction Filter -->
+      <filter id="prism-disp-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="glassTurbulence" />
+        <feDisplacementMap id="fe-prism-scale" in="SourceGraphic" in2="glassTurbulence" scale="8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Top Navigation & 3D Filter Controls -->
+  <header class="top-nav">
+    <a href="#" class="brand-badge" aria-label="Aether 3D Home">
+      <div class="brand-icon-box">
+        <svg class="brand-icon-svg" viewBox="0 0 24 24">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-title">
+        AETHER <span class="badge-3d">3D FILTER</span>
+      </div>
+    </a>
+
+    <!-- 3D Filter Preset Switcher -->
+    <div class="filter-controls-container">
+      <div class="filter-bar-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="12 8 8 12 12 16 16 12 12 8"></polygon>
+        </svg>
+        3D Filter:
+      </div>
+      <div class="filter-btn-group" role="group" aria-label="3D Filter Presets">
+        <button type="button" class="filter-preset-btn active" data-filter="hologram" id="filter-btn-hologram">
+          <span class="filter-dot"></span> Hologram
+        </button>
+        <button type="button" class="filter-preset-btn" data-filter="prism" id="filter-btn-prism">
+          <span class="filter-dot"></span> Prism Glass
+        </button>
+        <button type="button" class="filter-preset-btn" data-filter="neon" id="filter-btn-neon">
+          <span class="filter-dot"></span> Cyber Neon
+        </button>
+        <button type="button" class="filter-preset-btn" data-filter="aurora" id="filter-btn-aurora">
+          <span class="filter-dot"></span> Aurora
+        </button>
+      </div>
+
+      <!-- Quick 3D Settings Toggle -->
+      <button type="button" class="btn-tools-toggle" id="btn-toggle-inspector" title="Tune 3D Filter & Depth Parameters" aria-label="Tune 3D Parameters">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <circle cx="4" cy="12" r="2"></circle>
+          <circle cx="12" cy="10" r="2"></circle>
+          <circle cx="20" cy="14" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive 3D Scene -->
+  <main class="scene-container">
+    <!-- Floating 3D Spatial Decorative Objects -->
+    <div class="spatial-decor">
+      <div class="decor-cube decor-1"></div>
+      <div class="decor-cube decor-2"></div>
+      <div class="decor-ring"></div>
+    </div>
+
+    <!-- The 3D Responsive Card Wrapper with Filter Theme -->
+    <div class="card-3d-wrapper filter-theme-hologram" id="main-card-wrapper">
+      
+      <!-- Card Inner Glass Container -->
+      <div class="login-card">
+        
+        <!-- Specular Glare Layer that responds to mouse angle -->
+        <div class="card-specular-glare"></div>
+
+        <!-- Scanlines for Hologram filter mode -->
+        <div class="card-hologram-lines"></div>
+
+        <!-- Pop-out Layer 1: Header & Status -->
+        <div class="card-header layer-depth-3">
+          <div class="header-status-pill">
+            <span class="pulse-led"></span>
+            Quantum 3D Secure v2.4
+          </div>
+          <h1 class="card-title">Portal Access</h1>
+          <p class="card-subtitle">Authenticate to decrypt holographic session</p>
+        </div>
+
+        <!-- Pop-out Layer 2: Authentication Mode Tabs -->
+        <div class="auth-tabs-nav layer-depth-2" data-active="signin" role="tablist">
+          <div class="tab-indicator-glide"></div>
+          <button type="button" class="tab-nav-btn active" data-tab="signin" role="tab" id="tab-btn-signin" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" class="tab-nav-btn" data-tab="signup" role="tab" id="tab-btn-signup" aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Form Views Container -->
+        <div class="form-views-wrapper layer-depth-1">
+
+          <!-- VIEW 1: SIGN IN FORM -->
+          <div class="auth-form-view" id="view-signin" role="tabpanel">
+            <form id="form-signin" novalidate>
+              
+              <!-- Email Input -->
+              <div class="input-field-group">
+                <label for="signin-email" class="field-label">Email or Identity</label>
+                <div class="input-control-box">
+                  <svg class="input-icon-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                  <input 
+                    type="email" 
+                    id="signin-email" 
+                    name="email" 
+                    class="native-input" 
+                    placeholder="alex.vance@aether.io" 
+                    autocomplete="email"
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Password Input -->
+              <div class="input-field-group">
+                <div class="field-label">
+                  <label for="signin-password">Security Key</label>
+                  <a href="#forgot" class="forgot-link" id="link-forgot-pass">Forgot pass?</a>
+                </div>
+                <div class="input-control-box">
+                  <svg class="input-icon-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <input 
+                    type="password" 
+                    id="signin-password" 
+                    name="password" 
+                    class="native-input" 
+                    placeholder="••••••••••••" 
+                    autocomplete="current-password"
+                    required
+                  >
+                  <button type="button" class="password-toggle-btn" data-target="signin-password" aria-label="Toggle password visibility">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="icon-eye-off" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Remember Me Checkbox -->
+              <label class="checkbox-field-group">
+                <input type="checkbox" id="signin-remember" checked style="display: none;">
+                <div class="custom-checkbox">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span>Keep session active for 30 cycles</span>
+              </label>
+
+              <!-- Submit 3D Button -->
+              <button type="submit" class="btn-primary-3d layer-depth-4" id="btn-submit-signin">
+                <span class="btn-glow-pulse"></span>
+                <span class="btn-text-label">Enter 3D Portal</span>
+                <span class="btn-spinner"></span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- VIEW 2: SIGN UP FORM -->
+          <div class="auth-form-view hidden-view" id="view-signup" role="tabpanel">
+            <form id="form-signup" novalidate>
+              
+              <!-- Full Name -->
+              <div class="input-field-group">
+                <label for="signup-name" class="field-label">Agent Full Name</label>
+                <div class="input-control-box">
+                  <svg class="input-icon-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input 
+                    type="text" 
+                    id="signup-name" 
+                    name="name" 
+                    class="native-input" 
+                    placeholder="Commander Shepard" 
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Email Input -->
+              <div class="input-field-group">
+                <label for="signup-email" class="field-label">Quantum Neural Address</label>
+                <div class="input-control-box">
+                  <svg class="input-icon-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                  <input 
+                    type="email" 
+                    id="signup-email" 
+                    name="email" 
+                    class="native-input" 
+                    placeholder="shepard@normandy.ai" 
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Password with Strength Meter -->
+              <div class="input-field-group">
+                <label for="signup-password" class="field-label">Master Passphrase</label>
+                <div class="input-control-box">
+                  <svg class="input-icon-lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <input 
+                    type="password" 
+                    id="signup-password" 
+                    name="password" 
+                    class="native-input" 
+                    placeholder="Minimum 8 characters" 
+                    required
+                  >
+                  <button type="button" class="password-toggle-btn" data-target="signup-password" aria-label="Toggle password visibility">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="icon-eye-off" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Password Strength Meter -->
+                <div class="strength-meter-container">
+                  <div class="strength-bars-row">
+                    <div class="strength-bar-cell"></div>
+                    <div class="strength-bar-cell"></div>
+                    <div class="strength-bar-cell"></div>
+                    <div class="strength-bar-cell"></div>
+                  </div>
+                  <div class="strength-caption">
+                    <span id="strength-label">Password Strength</span>
+                    <span>Use digits, caps & symbols</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit Register Button -->
+              <button type="submit" class="btn-primary-3d layer-depth-4" id="btn-submit-signup">
+                <span class="btn-glow-pulse"></span>
+                <span class="btn-text-label">Initialize Quantum ID</span>
+                <span class="btn-spinner"></span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Social SSO & Divider -->
+        <div class="layer-depth-2">
+          <div class="divider-or-row">
+            <span class="divider-line"></span>
+            <span>Fast Holographic SSO</span>
+            <span class="divider-line"></span>
+          </div>
+
+          <div class="social-grid">
+            <!-- Google -->
+            <button type="button" class="btn-social-tile" data-provider="Google" aria-label="Sign in with Google">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+              </svg>
+              <span>Google</span>
+            </button>
+
+            <!-- GitHub -->
+            <button type="button" class="btn-social-tile" data-provider="GitHub" aria-label="Sign in with GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>GitHub</span>
+            </button>
+
+            <!-- Apple -->
+            <button type="button" class="btn-social-tile" data-provider="Apple" aria-label="Sign in with Apple">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 1.01-2.87-.96.04-2.14.65-2.78 1.4-.55.63-1.03 1.67-.93 2.71 1.07.08 2.09-.49 2.7-1.24z"/>
+              </svg>
+              <span>Apple</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Interactive 3D Filter Inspector Panel -->
+  <aside class="filter-inspector-panel" id="inspector-panel" aria-label="3D Filter Customizer">
+    <div class="inspector-header">
+      <div class="inspector-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        3D Filter Parameters
+      </div>
+      <button type="button" class="inspector-close-btn" aria-label="Close Inspector">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tilt Sensitivity -->
+    <div class="slider-control-row">
+      <div class="slider-label-row">
+        <span>3D Tilt Angle</span>
+        <span class="slider-val-readout" id="val-tilt">18°</span>
+      </div>
+      <input type="range" class="custom-range-slider" id="slider-tilt" min="5" max="35" value="18" step="1">
+    </div>
+
+    <!-- Z-Depth Multiplier -->
+    <div class="slider-control-row">
+      <div class="slider-label-row">
+        <span>Layer Extrusion (Z-Depth)</span>
+        <span class="slider-val-readout" id="val-depth">1.0x</span>
+      </div>
+      <input type="range" class="custom-range-slider" id="slider-depth" min="0.4" max="2" value="1" step="0.1">
+    </div>
+
+    <!-- Backdrop Blur -->
+    <div class="slider-control-row">
+      <div class="slider-label-row">
+        <span>Glassmorphism Blur</span>
+        <span class="slider-val-readout" id="val-blur">28px</span>
+      </div>
+      <input type="range" class="custom-range-slider" id="slider-blur" min="8" max="45" value="28" step="1">
+    </div>
+
+    <!-- Chromatic Aberration Shift -->
+    <div class="slider-control-row">
+      <div class="slider-label-row">
+        <span>3D Chromatic Shift</span>
+        <span class="slider-val-readout" id="val-aberration">3.5px</span>
+      </div>
+      <input type="range" class="custom-range-slider" id="slider-aberration" min="0" max="8" value="3.5" step="0.5">
+    </div>
+
+    <!-- Reset to defaults -->
+    <button type="button" class="btn-reset-inspector">Reset to Defaults</button>
+  </aside>
+
+  <!-- Toast Notification Shelf -->
+  <div class="toast-shelf" id="toast-shelf" aria-live="polite"></div>
+
+  <!-- Confetti Celebration Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Three.js CDN with graceful fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Main Application Script -->
+  <script src="script.js"></script>
+</body>
+</html>

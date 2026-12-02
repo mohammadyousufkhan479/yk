@@ -1,0 +1,1283 @@
+/* ==========================================================================
+   AETHER 3D - ULTRA-PREMIUM 3D FILTER LOGIN SYSTEM
+   Design System & 3D Interactive Styling
+   ========================================================================== */
+
+:root {
+  /* Color Palette - Cyber Nebula & Prism Glass */
+  --bg-base: #060814;
+  --bg-gradient-1: #0a0e27;
+  --bg-gradient-2: #140d2b;
+  --bg-surface: rgba(18, 24, 48, 0.65);
+  --bg-surface-hover: rgba(26, 34, 68, 0.75);
+  --bg-glass-card: rgba(255, 255, 255, 0.05);
+  --bg-glass-input: rgba(255, 255, 255, 0.04);
+  --bg-glass-input-focus: rgba(255, 255, 255, 0.08);
+
+  /* Primary Neon & Accent Accents */
+  --accent-cyan: #00f2fe;
+  --accent-blue: #4facfe;
+  --accent-purple: #7f00ff;
+  --accent-pink: #e100ff;
+  --accent-magenta: #ff007f;
+  --accent-emerald: #00f5a0;
+  --accent-amber: #ffaa00;
+
+  /* Active Filter Theme (defaults to Hologram 3D) */
+  --filter-glow: rgba(0, 242, 254, 0.4);
+  --filter-border: rgba(0, 242, 254, 0.25);
+  --filter-highlight: rgba(255, 255, 255, 0.6);
+  --filter-shadow: rgba(0, 0, 0, 0.6);
+
+  /* Typography */
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Typography Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-light: #e2e8f0;
+
+  /* 3D Perspective & Motion */
+  --perspective-val: 1200px;
+  --card-rotate-x: 0deg;
+  --card-rotate-y: 0deg;
+  --card-translate-z: 0px;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --glare-opacity: 0;
+
+  /* Border Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --trans-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --trans-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+  --trans-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  overflow-x: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 50% 20%, #151a3a 0%, #080b1b 50%, #03040a 100%);
+}
+
+/* Background Canvas & Grid */
+#three-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.bg-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: 
+    radial-gradient(circle at 15% 15%, rgba(127, 0, 255, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(0, 242, 254, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(225, 0, 255, 0.08) 0%, transparent 50%);
+  filter: blur(40px);
+}
+
+.cyber-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-size: 50px 50px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 75%);
+}
+
+/* ==========================================================================
+   Header & 3D Filter Mode Switcher
+   ========================================================================== */
+.top-nav {
+  position: fixed;
+  top: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-icon-box {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 15px var(--filter-glow);
+  transform-style: preserve-3d;
+  transition: transform 0.4s var(--trans-spring), box-shadow 0.3s;
+}
+
+.brand-icon-box:hover {
+  transform: rotateY(25deg) rotateX(-10deg) scale(1.08);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 25px var(--accent-cyan);
+}
+
+.brand-icon-svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: url(#brandGrad);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px var(--accent-cyan));
+}
+
+.brand-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 40%, var(--accent-cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-title span.badge-3d {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(127, 0, 255, 0.3));
+  border: 1px solid rgba(0, 242, 254, 0.4);
+  -webkit-text-fill-color: #00f2fe;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* 3D Filter Switcher Bar */
+.filter-controls-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(14, 18, 38, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.filter-bar-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.filter-bar-label svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--accent-cyan);
+}
+
+.filter-btn-group {
+  display: flex;
+  gap: 4px;
+}
+
+.filter-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-main);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  outline: none;
+}
+
+.filter-preset-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.filter-preset-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(127, 0, 255, 0.25));
+  border-color: rgba(0, 242, 254, 0.45);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+}
+
+.filter-preset-btn .filter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-preset-btn.active .filter-dot {
+  transform: scale(1.25);
+}
+
+.filter-preset-btn[data-filter="hologram"] .filter-dot { background: var(--accent-cyan); }
+.filter-preset-btn[data-filter="hologram"].active .filter-dot { box-shadow: 0 0 8px var(--accent-cyan); }
+
+.filter-preset-btn[data-filter="prism"] .filter-dot { background: var(--accent-pink); }
+.filter-preset-btn[data-filter="prism"].active .filter-dot { box-shadow: 0 0 8px var(--accent-pink); }
+
+.filter-preset-btn[data-filter="neon"] .filter-dot { background: var(--accent-emerald); }
+.filter-preset-btn[data-filter="neon"].active .filter-dot { box-shadow: 0 0 8px var(--accent-emerald); }
+
+.filter-preset-btn[data-filter="aurora"] .filter-dot { background: var(--accent-purple); }
+.filter-preset-btn[data-filter="aurora"].active .filter-dot { box-shadow: 0 0 8px var(--accent-purple); }
+
+/* Quick 3D Settings Toggle */
+.btn-tools-toggle {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-tools-toggle:hover {
+  color: #fff;
+  border-color: var(--accent-cyan);
+  background: rgba(0, 242, 254, 0.15);
+}
+
+/* ==========================================================================
+   Main 3D Scene Container & Stage
+   ========================================================================== */
+.scene-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 480px;
+  margin: 60px auto 30px;
+  perspective: var(--perspective-val);
+  transform-style: preserve-3d;
+}
+
+/* 3D Floating Spatial Orbs around the Card */
+.spatial-decor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+}
+
+.decor-cube {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.4), rgba(127, 0, 255, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.2);
+  animation: floatDecor 6s ease-in-out infinite alternate;
+}
+
+.decor-1 {
+  top: -24px;
+  left: -28px;
+  transform: translateZ(65px) rotate(18deg);
+  animation-delay: 0s;
+}
+
+.decor-2 {
+  bottom: 20px;
+  right: -32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(225, 0, 255, 0.35), rgba(79, 172, 254, 0.2));
+  transform: translateZ(85px) rotate(-14deg);
+  animation: floatDecor 7s ease-in-out infinite alternate-reverse;
+  animation-delay: 1s;
+}
+
+.decor-ring {
+  position: absolute;
+  top: 50%;
+  right: -45px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px dashed rgba(0, 242, 254, 0.35);
+  transform: translateZ(40px) rotateX(60deg);
+  animation: spinRing 12s linear infinite;
+}
+
+@keyframes floatDecor {
+  0% { transform: translateZ(65px) translateY(0px) rotate(15deg); }
+  100% { transform: translateZ(65px) translateY(-18px) rotate(28deg); }
+}
+
+@keyframes spinRing {
+  from { transform: translateZ(40px) rotateX(60deg) rotateZ(0deg); }
+  to { transform: translateZ(40px) rotateX(60deg) rotateZ(360deg); }
+}
+
+/* ==========================================================================
+   The 3D Login Card Surface & Transforms
+   ========================================================================== */
+.card-3d-wrapper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--card-rotate-x)) rotateY(var(--card-rotate-y)) translateZ(var(--card-translate-z));
+  transition: transform 0.08s ease-out, filter 0.4s ease;
+  will-change: transform, filter;
+  border-radius: var(--radius-xl);
+}
+
+/* Card 3D Depth Extrusion Underlayer */
+.card-3d-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  background: rgba(4, 6, 18, 0.85);
+  transform: translateZ(-25px);
+  box-shadow: 
+    0 30px 60px -12px rgba(0, 0, 0, 0.85),
+    0 18px 36px -18px rgba(0, 0, 0, 0.9),
+    0 0 50px -10px var(--filter-glow);
+  pointer-events: none;
+  transition: box-shadow 0.4s ease;
+}
+
+.login-card {
+  position: relative;
+  width: 100%;
+  padding: 38px 36px 34px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 1px solid var(--filter-border);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  transform-style: preserve-3d;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4),
+    0 20px 40px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+/* Specular Glare / Light Reflection Overlay that follows 3D light vector */
+.card-specular-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 380px at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    transparent 80%
+  );
+  opacity: var(--glare-opacity);
+  pointer-events: none;
+  z-index: 100;
+  transform: translateZ(1px);
+  mix-blend-mode: overlay;
+  transition: opacity 0.3s ease;
+}
+
+/* ==========================================================================
+   3D Filter Preset Themes (Applied to .card-3d-wrapper)
+   ========================================================================== */
+
+/* 1. Hologram 3D Filter (Default) */
+.filter-theme-hologram {
+  --filter-glow: rgba(0, 242, 254, 0.45);
+  --filter-border: rgba(0, 242, 254, 0.35);
+}
+.filter-theme-hologram .login-card {
+  box-shadow: 
+    -2px 0 16px rgba(0, 242, 254, 0.35),
+    2px 0 16px rgba(255, 0, 128, 0.25),
+    inset 0 1px 2px rgba(0, 242, 254, 0.5),
+    0 25px 50px rgba(0, 0, 0, 0.7);
+}
+.filter-theme-hologram .card-hologram-lines {
+  display: block;
+  filter: url(#hologram-filter);
+}
+
+/* 2. Prism Glass 3D Filter */
+.filter-theme-prism {
+  --filter-glow: rgba(225, 0, 255, 0.45);
+  --filter-border: rgba(255, 255, 255, 0.3);
+}
+.filter-theme-prism .login-card {
+  backdrop-filter: blur(35px) saturate(220%) contrast(105%);
+  -webkit-backdrop-filter: blur(35px) saturate(220%) contrast(105%);
+  background: rgba(25, 20, 50, 0.65);
+  box-shadow: 
+    inset 0 0 25px rgba(255, 255, 255, 0.15),
+    0 25px 60px rgba(127, 0, 255, 0.25),
+    0 0 40px rgba(225, 0, 255, 0.2);
+}
+.filter-theme-prism .login-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  filter: url(#prism-disp-filter);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 0, 128, 0.14) 0%,
+    rgba(0, 242, 254, 0.14) 50%,
+    rgba(255, 222, 0, 0.12) 100%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+/* 3. Cyber Neon 3D Filter */
+.filter-theme-neon {
+  --filter-glow: rgba(0, 245, 160, 0.5);
+  --filter-border: rgba(0, 245, 160, 0.5);
+}
+.filter-theme-neon .login-card {
+  border: 1.5px solid #00f5a0;
+  box-shadow: 
+    0 0 20px rgba(0, 245, 160, 0.35),
+    inset 0 0 15px rgba(0, 245, 160, 0.2),
+    0 30px 60px rgba(0, 0, 0, 0.8);
+}
+.filter-theme-neon .btn-primary-3d {
+  background: linear-gradient(135deg, #00f5a0, #00d9f5);
+  color: #03150f;
+  box-shadow: 0 10px 25px rgba(0, 245, 160, 0.45);
+}
+
+/* 4. Cosmic Aurora 3D Filter */
+.filter-theme-aurora {
+  --filter-glow: rgba(127, 0, 255, 0.55);
+  --filter-border: rgba(147, 51, 234, 0.4);
+}
+.filter-theme-aurora .login-card {
+  background: rgba(16, 12, 36, 0.75);
+  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  box-shadow: 
+    0 25px 60px rgba(127, 0, 255, 0.35),
+    0 0 45px rgba(127, 0, 255, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+/* Hologram scanlines overlay */
+.card-hologram-lines {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 242, 254, 0.03) 2px,
+    rgba(0, 242, 254, 0.03) 4px
+  );
+  z-index: 99;
+  border-radius: inherit;
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   3D Layer Pop-Out Elements (translateZ styling)
+   ========================================================================== */
+.layer-depth-1 {
+  transform: translateZ(15px);
+  transform-style: preserve-3d;
+}
+
+.layer-depth-2 {
+  transform: translateZ(28px);
+  transform-style: preserve-3d;
+}
+
+.layer-depth-3 {
+  transform: translateZ(42px);
+  transform-style: preserve-3d;
+}
+
+.layer-depth-4 {
+  transform: translateZ(58px);
+  transform-style: preserve-3d;
+}
+
+/* ==========================================================================
+   Card Header & Tabs
+   ========================================================================== */
+.card-header {
+  text-align: center;
+  margin-bottom: 26px;
+  position: relative;
+}
+
+.header-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pulse-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+  animation: pulseLed 2s infinite;
+}
+
+@keyframes pulseLed {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 6px;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.card-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* Mode Tabs (Sign In / Sign Up) */
+.auth-tabs-nav {
+  position: relative;
+  display: flex;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.tab-nav-btn {
+  flex: 1;
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.tab-nav-btn.active {
+  color: #ffffff;
+}
+
+.tab-indicator-glide {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s cubic-bezier(0.3, 0, 0, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.auth-tabs-nav[data-active="signup"] .tab-indicator-glide {
+  transform: translateX(100%);
+}
+
+/* ==========================================================================
+   Form Fields & Controls
+   ========================================================================== */
+.form-views-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.auth-form-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.auth-form-view.hidden-view {
+  display: none;
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.input-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-light);
+  letter-spacing: 0.01em;
+}
+
+.forgot-link {
+  font-size: 0.78rem;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+
+.forgot-link:hover {
+  color: #fff;
+  text-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.input-control-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-glass-input);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  transition: all 0.25s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.input-control-box:hover {
+  background: var(--bg-glass-input-focus);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.input-control-box.focused {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--filter-border);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 0 18px var(--filter-glow);
+}
+
+.input-icon-lead {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.input-control-box.focused .input-icon-lead {
+  color: var(--accent-cyan);
+  transform: scale(1.1);
+}
+
+.native-input {
+  width: 100%;
+  padding: 13px 44px 13px 44px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  color: #ffffff;
+}
+
+.native-input::placeholder {
+  color: rgba(148, 163, 184, 0.6);
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.password-toggle-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.password-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Password Strength Meter */
+.strength-meter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.strength-bars-row {
+  display: flex;
+  gap: 4px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-bar-cell {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  transition: background-color 0.3s ease;
+}
+
+.strength-caption {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Custom Checkbox */
+.checkbox-field-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.custom-checkbox {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.checkbox-field-group input:checked + .custom-checkbox {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+.custom-checkbox svg {
+  width: 12px;
+  height: 12px;
+  stroke: #03040a;
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.2s var(--trans-spring);
+}
+
+.checkbox-field-group input:checked + .custom-checkbox svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ==========================================================================
+   Submit 3D Button & Micro-interactions
+   ========================================================================== */
+.btn-primary-3d {
+  position: relative;
+  width: 100%;
+  padding: 14px 24px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #7f00ff 100%);
+  background-size: 200% auto;
+  border: none;
+  border-radius: var(--radius-md);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 
+    0 8px 25px rgba(0, 242, 254, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  transform-style: preserve-3d;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-primary-3d:hover {
+  background-position: right center;
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 
+    0 14px 30px rgba(0, 242, 254, 0.5),
+    0 0 25px var(--filter-glow),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.btn-primary-3d:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+}
+
+.btn-primary-3d .btn-glow-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-primary-3d:hover .btn-glow-pulse {
+  opacity: 0.35;
+}
+
+.btn-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-primary-3d.loading .btn-text-label {
+  opacity: 0;
+}
+.btn-primary-3d.loading .btn-spinner {
+  display: block;
+  position: absolute;
+}
+
+/* ==========================================================================
+   Social Auth & Separator
+   ========================================================================== */
+.divider-or-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.btn-social-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-light);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s var(--trans-spring);
+  backdrop-filter: blur(8px);
+}
+
+.btn-social-tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px) translateZ(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: #fff;
+}
+
+.btn-social-tile svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ==========================================================================
+   Interactive 3D Filter Inspector Panel (Collapsible)
+   ========================================================================== */
+.filter-inspector-panel {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 320px;
+  background: rgba(14, 18, 38, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+  z-index: 60;
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+}
+
+.filter-inspector-panel.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.inspector-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.inspector-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+}
+.inspector-close-btn:hover {
+  color: #fff;
+}
+
+.slider-control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.slider-val-readout {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.custom-range-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+.custom-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--accent-cyan);
+  transition: transform 0.15s;
+}
+
+.custom-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.btn-reset-inspector {
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-reset-inspector:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Toast Notification System
+   ========================================================================== */
+.toast-shelf {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  max-width: 420px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 242, 254, 0.2);
+  animation: toastPop 0.35s var(--trans-spring);
+  pointer-events: auto;
+}
+
+.toast-item.toast-success {
+  border-color: rgba(0, 245, 160, 0.4);
+}
+.toast-item.toast-success .toast-icon {
+  color: #00f5a0;
+}
+
+.toast-item.toast-error {
+  border-color: rgba(255, 59, 48, 0.4);
+}
+.toast-item.toast-error .toast-icon {
+  color: #ff3b30;
+}
+
+.toast-content {
+  flex: 1;
+}
+
+.toast-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.toast-msg {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Celebration Confetti Canvas
+   ========================================================================== */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 768px) {
+  .top-nav {
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 16px;
+    position: relative;
+    top: 0;
+    margin-bottom: 20px;
+  }
+  
+  .filter-controls-container {
+    width: 100%;
+    overflow-x: auto;
+    justify-content: center;
+  }
+
+  .scene-container {
+    margin-top: 10px;
+  }
+
+  .login-card {
+    padding: 30px 22px 26px;
+  }
+
+  .decor-cube, .decor-ring {
+    display: none;
+  }
+
+  .filter-inspector-panel {
+    right: 16px;
+    left: 16px;
+    width: auto;
+    bottom: 16px;
+  }
+}
